@@ -1,0 +1,114 @@
+# ===========================================
+# SecureVault - Docker Compose (Development)
+# ===========================================
+
+version: '3.8'
+
+services:
+  # ===========================================
+  # Frontend (React + Vite)
+  # ===========================================
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - securevault-network
+    environment:
+      - VITE_API_URL=http://localhost:4000/api/v1
+
+  # ===========================================
+  # Backend (Node.js + Express)
+  # ===========================================
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "4000:4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - securevault-network
+    environment:
+      - NODE_ENV=development
+      - PORT=4000
+      - DATABASE_URL=postgresql://securevault:securevault_dev_password@postgres:5432/securevault?schema=public
+      - REDIS_URL=redis://redis:6379
+      - JWT_SECRET=${JWT_SECRET:-dev_jwt_secret_change_in_production_32chars}
+      - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET:-dev_refresh_secret_change_prod_32ch}
+      - ENCRYPTION_KEY=${ENCRYPTION_KEY:-dev_encryption_key_32_characters!}
+      - PEPPER=${PEPPER:-dev_pepper_secret_32_characters!!}
+      - COOKIE_SECRET=${COOKIE_SECRET:-dev_cookie_secret_32_characters!!}
+      - CORS_ORIGIN=http://localhost:3000
+      - TRUST_PROXY=true
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:4000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    volumes:
+      - backend-logs:/app/logs
+
+  # ===========================================
+  # PostgreSQL Database
+  # ===========================================
+  postgres:
+    image: postgres:16-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=securevault
+      - POSTGRES_PASSWORD=securevault_dev_password
+      - POSTGRES_DB=securevault
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - securevault-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U securevault -d securevault"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # ===========================================
+  # Redis (Sessions & Rate Limiting)
+  # ===========================================
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - redis-data:/data
+    networks:
+      - securevault-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+# ===========================================
+# Networks
+# ===========================================
+networks:
+  securevault-network:
+    driver: bridge
+
+# ===========================================
+# Volumes
+# ===========================================
+volumes:
+  postgres-data:
+  redis-data:
+  backend-logs:
