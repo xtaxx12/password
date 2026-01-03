@@ -1,0 +1,136 @@
+// Prisma Schema for SecureVault
+// Database: PostgreSQL
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// =============================================================================
+// User Model
+// =============================================================================
+
+model User {
+  id                  String   @id @default(uuid())
+  email               String   @unique
+  passwordHash        String   @map("password_hash")
+  
+  // Security fields
+  failedLoginAttempts Int      @default(0) @map("failed_login_attempts")
+  lockedUntil         DateTime? @map("locked_until")
+  tokenFamily         String?  @map("token_family")
+  
+  // Timestamps
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+  lastLoginAt         DateTime? @map("last_login_at")
+  
+  // Relations
+  vaultEntries        VaultEntry[]
+  auditLogs           AuditLog[]
+  
+  @@map("users")
+}
+
+// =============================================================================
+// Vault Entry Model
+// =============================================================================
+
+model VaultEntry {
+  id            String   @id @default(uuid())
+  userId        String   @map("user_id")
+  
+  // Server-encrypted name
+  name          String
+  nameIv        String   @map("name_iv")
+  nameTag       String   @map("name_tag")
+  
+  // Client-encrypted data blob
+  encryptedData String   @map("encrypted_data")
+  iv            String
+  tag           String
+  
+  // Optional metadata (server-encrypted)
+  category      String   @default("general")
+  url           String?
+  urlIv         String?  @map("url_iv")
+  urlTag        String?  @map("url_tag")
+  notes         String?
+  notesIv       String?  @map("notes_iv")
+  notesTag      String?  @map("notes_tag")
+  
+  // Soft delete
+  deletedAt     DateTime? @map("deleted_at")
+  
+  // Timestamps
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+  
+  // Relations
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([userId, deletedAt])
+  @@index([userId, category])
+  @@map("vault_entries")
+}
+
+// =============================================================================
+// Audit Log Model
+// =============================================================================
+
+model AuditLog {
+  id           String   @id @default(uuid())
+  userId       String?  @map("user_id")
+  
+  // Event details
+  eventType    String   @map("event_type")
+  resourceType String?  @map("resource_type")
+  resourceId   String?  @map("resource_id")
+  
+  // Request context (anonymized)
+  ipHash       String?  @map("ip_hash")
+  userAgent    String?  @map("user_agent")
+  
+  // Additional data
+  metadata     Json     @default("{}")
+  success      Boolean  @default(true)
+  
+  // Timestamp
+  timestamp    DateTime @default(now())
+  
+  // Relations
+  user         User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  
+  @@index([userId, timestamp])
+  @@index([eventType, timestamp])
+  @@map("audit_logs")
+}
+
+// =============================================================================
+// Session Model (optional, for Redis fallback)
+// =============================================================================
+
+model Session {
+  id           String   @id
+  userId       String   @map("user_id")
+  
+  // Token tracking
+  tokenFamily  String   @map("token_family")
+  lastUsedAt   DateTime @map("last_used_at")
+  
+  // Device info
+  userAgent    String?  @map("user_agent")
+  ipHash       String?  @map("ip_hash")
+  
+  // Expiry
+  expiresAt    DateTime @map("expires_at")
+  createdAt    DateTime @default(now()) @map("created_at")
+  
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
