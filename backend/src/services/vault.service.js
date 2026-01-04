@@ -6,7 +6,7 @@
  */
 
 import { PrismaClient } from '@prisma/client';
-import { generateId, encrypt, decrypt } from './crypto.service.js';
+import { encrypt, decrypt } from './crypto.service.js';
 import { logAuditEvent, AuditEventType } from './audit.service.js';
 
 const prisma = new PrismaClient();
