@@ -4,7 +4,7 @@
 # ===========================================
 
 # Stage 1: Build
-FROM node:20-alpine AS builder
+FROM node:25-alpine AS builder
 
 WORKDIR /app
 
@@ -18,7 +18,7 @@ COPY prisma ./prisma
 RUN npx prisma generate
 
 # Stage 2: Production
-FROM node:20-alpine AS production
+FROM node:25-alpine AS production
 
 # Security: Run as non-root user
 RUN apk add --no-cache openssl && \
