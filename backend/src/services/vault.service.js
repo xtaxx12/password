@@ -6,7 +6,7 @@
  */
 
 import { PrismaClient } from '@prisma/client';
-import { encrypt, decrypt, encryptObject, decryptObject } from './crypto.service.js';
+import { encrypt, decrypt } from './crypto.service.js';
 import { logAuditEvent, AuditEventType } from './audit.service.js';
 
 const prisma = new PrismaClient();
@@ -65,20 +65,21 @@ export async function createEntry(userId, entryData, auditContext = {}) {
 /**
  * Gets all vault entries for a user (metadata only)
  * @param {string} userId - User ID
- * @param {object} options - Query options
+ * @param {object} params - Query parameters
  * @returns {Promise<Array>} List of entries
  */
-export async function getEntries(userId, options = {}) {
-    const { category, search, limit = 100, offset = 0 } = options;
+export const getAllEntries = async (userId, params = {}) => {
+    const { category, favorite, limit = 100, offset = 0 } = params;
 
     const where = { userId, deletedAt: null };
     if (category) where.category = category;
+    if (favorite !== undefined) where.favorite = favorite;
 
     const entries = await prisma.vaultEntry.findMany({
         where,
         orderBy: { updatedAt: 'desc' },
-        take: limit,
-        skip: offset,
+        take: Number(limit),
+        skip: Number(offset),
         select: {
             id: true,
             name: true,
@@ -102,7 +103,7 @@ export async function getEntries(userId, options = {}) {
         createdAt: entry.createdAt,
         updatedAt: entry.updatedAt
     }));
-}
+};
 
 /**
  * Gets a single vault entry with full encrypted data
@@ -120,9 +121,7 @@ export async function getEntry(userId, entryId, auditContext = {}) {
         }
     });
 
-    if (!entry) {
-        return null;
-    }
+    if (!entry) return null;
 
     // Audit log
     await logAuditEvent({
@@ -161,9 +160,7 @@ export async function updateEntry(userId, entryId, updateData, auditContext = {}
         where: { id: entryId, userId, deletedAt: null }
     });
 
-    if (!existing) {
-        return null;
-    }
+    if (!existing) return null;
 
     const data = {};
 
@@ -246,9 +243,7 @@ export async function deleteEntry(userId, entryId, auditContext = {}) {
         where: { id: entryId, userId, deletedAt: null }
     });
 
-    if (!existing) {
-        return false;
-    }
+    if (!existing) return false;
 
     // Soft delete
     await prisma.vaultEntry.update({
@@ -294,7 +289,7 @@ export async function getStats(userId) {
 
 export default {
     createEntry,
-    getEntries,
+    getAllEntries,
     getEntry,
     updateEntry,
     deleteEntry,

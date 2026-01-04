@@ -7,7 +7,6 @@
 
 import rateLimit from 'express-rate-limit';
 import { securityConfig } from '../config/security.config.js';
-import { getRedisClient } from '../utils/redis.js';
 import { logAuditEvent, AuditEventType } from '../services/audit.service.js';
 import { getClientIp } from '../utils/request.js';
 

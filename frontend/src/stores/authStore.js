@@ -11,7 +11,7 @@ import api from '../services/api';
 
 export const useAuthStore = create(
     persist(
-        (set, get) => ({
+        (set) => ({
             // State
             user: null,
             accessToken: null, // In-memory only (not persisted)

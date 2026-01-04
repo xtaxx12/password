@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, Lock, Mail, Shield, AlertCircle } from 'lucide-react';
 import { useAuthStore } from '../stores/authStore';
-import { calculatePasswordStrength } from '../crypto/cryptoService';
 
 export default function LoginPage() {
     const navigate = useNavigate();
@@ -116,7 +115,7 @@ export default function LoginPage() {
 
                     {/* Register link */}
                     <p className="text-center text-dark-400 mt-6">
-                        Don't have an account?{' '}
+                        Don&apos;t have an account?{' '}
                         <Link to="/register" className="text-primary-400 hover:text-primary-300 font-medium">
                             Create one
                         </Link>

@@ -7,11 +7,11 @@
   "scripts": {
     "start": "node src/index.js",
     "dev": "nodemon src/index.js",
-    "test": "jest --coverage",
-    "test:watch": "jest --watch",
+    "test": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --coverage",
+    "test:watch": "cross-env NODE_OPTIONS=--experimental-vm-modules jest --watch",
     "test:e2e": "jest --config jest.e2e.config.js",
-    "lint": "eslint src/",
-    "lint:fix": "eslint src/ --fix",
+    "lint": "npx eslint src/",
+    "lint:fix": "npx eslint src/ --fix",
     "lint:security": "eslint src/ --config .eslintrc.security.json",
     "db:migrate": "prisma migrate dev",
     "db:push": "prisma db push",
@@ -40,6 +40,7 @@
   },
   "devDependencies": {
     "@types/node": "^20.10.6",
+    "cross-env": "^10.1.0",
     "eslint": "^8.56.0",
     "eslint-plugin-security": "^2.1.0",
     "jest": "^29.7.0",

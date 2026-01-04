@@ -103,7 +103,7 @@ const passwordSchema = z.string()
         'Password must contain at least one number'
     )
     .refine(
-        (val) => !passwordConfig.requireSpecial || /[!@#$%^&*()_+\-=\[\]{}|;:,.<>?]/.test(val),
+        (val) => !passwordConfig.requireSpecial || /[!@#$%^&*()_+\-=[\]{}|;:,.<>?]/.test(val),
         'Password must contain at least one special character'
     );
 

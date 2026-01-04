@@ -56,7 +56,7 @@ export class ConflictError extends AppError {
 /**
  * Global error handler middleware
  */
-export function errorHandler(err, req, res, next) {
+export const errorHandler = (err, req, res, _next) => {
     // Default to 500 internal server error
     err.statusCode = err.statusCode || 500;
     err.code = err.code || 'INTERNAL_ERROR';

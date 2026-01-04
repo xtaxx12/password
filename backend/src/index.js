@@ -85,7 +85,7 @@ app.use(requestLogger);
 // =============================================================================
 
 if (process.env.TRUST_PROXY === 'true') {
-    app.set('trust proxy', 1);
+    app.set('trust proxy', true); // Trust all hops, needed for Docker network
 }
 
 // =============================================================================
@@ -136,9 +136,9 @@ async function startServer() {
             });
 
             if (process.env.NODE_ENV === 'development') {
-                console.log(`\n🚀 Server running at http://localhost:${PORT}`);
-                console.log(`📚 API Base: http://localhost:${PORT}${apiBase}`);
-                console.log(`❤️  Health: http://localhost:${PORT}/health\n`);
+                console.log(`\n🚀 Server running at http://localhost:${PORT}`); // eslint-disable-line no-console
+                console.log(`📚 API Base: http://localhost:${PORT}${apiBase}`); // eslint-disable-line no-console
+                console.log(`❤️  Health: http://localhost:${PORT}/health\n`); // eslint-disable-line no-console
             }
         });
     } catch (error) {
