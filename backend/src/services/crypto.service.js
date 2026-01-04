@@ -7,9 +7,18 @@
  */
 
 import crypto from 'crypto';
+import { v4 as uuidv4 } from 'uuid';
 import { securityConfig } from '../config/security.config.js';
 
 const { encryption } = securityConfig;
+
+/**
+ * Generates a unique identifier (UUID v4)
+ * @returns {string} UUID
+ */
+export function generateId() {
+    return uuidv4();
+}
 
 /**
  * Encrypts data using AES-256-GCM
@@ -173,5 +182,6 @@ export default {
     generateKey,
     hash,
     generateSecureRandom,
-    secureCompare
+    secureCompare,
+    generateId
 };
