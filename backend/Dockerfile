@@ -9,6 +9,7 @@ FROM node:20-alpine AS builder
 WORKDIR /app
 
 # Install dependencies first (better caching)
+RUN apk add --no-cache openssl
 COPY package*.json ./
 RUN npm install --omit=dev
 
@@ -20,7 +21,8 @@ RUN npx prisma generate
 FROM node:20-alpine AS production
 
 # Security: Run as non-root user
-RUN addgroup -g 1001 -S nodejs && \
+RUN apk add --no-cache openssl && \
+    addgroup -g 1001 -S nodejs && \
     adduser -S securevault -u 1001
 
 WORKDIR /app
