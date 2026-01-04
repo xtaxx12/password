@@ -6,7 +6,7 @@
  */
 
 import { PrismaClient } from '@prisma/client';
-import { encrypt, decrypt, encryptObject, decryptObject } from './crypto.service.js';
+import { generateId } from './crypto.service.js';
 import { logAuditEvent, AuditEventType } from './audit.service.js';
 
 const prisma = new PrismaClient();
@@ -65,14 +65,19 @@ export async function createEntry(userId, entryData, auditContext = {}) {
 /**
  * Gets all vault entries for a user (metadata only)
  * @param {string} userId - User ID
- * @param {object} options - Query options
+ * @param {object} params - Query parameters
+ * @param {string} [params.category] - Filter by category
+ * @param {boolean} [params.favorite] - Filter by favorite status
+ * @param {string} [params.sort='updatedAt'] - Field to sort by
+ * @param {string} [params.order='desc'] - Sort order ('asc' or 'desc')
  * @returns {Promise<Array>} List of entries
  */
-export async function getEntries(userId, options = {}) {
-    const { category, search, limit = 100, offset = 0 } = options;
+export const getAllEntries = async (userId, params = {}) => {
+    const { category, favorite, sort = 'updatedAt', order = 'desc' } = params;
 
     const where = { userId, deletedAt: null };
     if (category) where.category = category;
+    if (favorite !== undefined) where.favorite = favorite;
 
     const entries = await prisma.vaultEntry.findMany({
         where,
