@@ -23,7 +23,7 @@ export default function RegisterPage() {
         { met: /[A-Z]/.test(formData.password), text: 'One uppercase letter' },
         { met: /[a-z]/.test(formData.password), text: 'One lowercase letter' },
         { met: /[0-9]/.test(formData.password), text: 'One number' },
-        { met: /[!@#$%^&*()_+\-=\[\]{}|;:,.<>?]/.test(formData.password), text: 'One special character' }
+        { met: /[!@#$%^&*()_+\-=[\]{}|;:,.<>?]/.test(formData.password), text: 'One special character' }
     ];
 
     const handleSubmit = async (e) => {
@@ -161,8 +161,8 @@ export default function RegisterPage() {
                                     value={formData.confirmPassword}
                                     onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
                                     className={`input-field pl-12 ${formData.confirmPassword && formData.password !== formData.confirmPassword
-                                            ? 'input-field-error'
-                                            : ''
+                                        ? 'input-field-error'
+                                        : ''
                                         }`}
                                     placeholder="••••••••••••"
                                     required
