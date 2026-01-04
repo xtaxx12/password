@@ -28,7 +28,7 @@ export const createEntry = asyncHandler(async (req, res) => {
  * List all vault entries (metadata only)
  */
 export const getEntries = asyncHandler(async (req, res) => {
-    const entries = await VaultService.getEntries(
+    const entries = await VaultService.getAllEntries(
         req.user.id,
         req.validatedQuery
     );

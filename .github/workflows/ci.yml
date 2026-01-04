@@ -162,10 +162,10 @@ jobs:
         env:
           DATABASE_URL: postgresql://test:test@localhost:5432/securevault_test
           REDIS_URL: redis://localhost:6379
-          JWT_SECRET: test_jwt_secret_32_characters_long
-          JWT_REFRESH_SECRET: test_refresh_secret_32_chars_long
-          ENCRYPTION_KEY: test_encryption_key_32_chars_long
-          PEPPER: test_pepper_secret_32_characters
+          JWT_SECRET: test_jwt_secret_32_characters_long # gitleaks:allow
+          JWT_REFRESH_SECRET: test_refresh_secret_32_chars_long # gitleaks:allow
+          ENCRYPTION_KEY: test_encryption_key_32_chars_long # gitleaks:allow
+          PEPPER: test_pepper_secret_32_characters # gitleaks:allow
           COOKIE_SECRET: test_cookie_secret_32_characters
 
   # ===========================================
