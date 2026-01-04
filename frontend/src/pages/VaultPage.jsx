@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
-    Plus, Search, Key, Globe, Copy, Trash2, Edit2,
+    Plus, Search, Key, Globe, Copy, Trash2, Edit2, Shield,
     Check, Eye, EyeOff, RefreshCw, FolderOpen
 } from 'lucide-react';
 import api from '../services/api';
@@ -122,8 +122,8 @@ export default function VaultPage() {
                             key={value}
                             onClick={() => setFilter({ category: value === 'all' ? null : value })}
                             className={`px-4 py-2 rounded-lg text-sm font-medium transition-all whitespace-nowrap ${(filter.category === value) || (value === 'all' && !filter.category)
-                                    ? 'bg-primary-500/20 text-primary-300 border border-primary-500/30'
-                                    : 'bg-dark-800 text-dark-400 border border-dark-700 hover:border-dark-600'
+                                ? 'bg-primary-500/20 text-primary-300 border border-primary-500/30'
+                                : 'bg-dark-800 text-dark-400 border border-dark-700 hover:border-dark-600'
                                 }`}
                         >
                             {label}
@@ -154,25 +154,44 @@ export default function VaultPage() {
 
             {/* Empty state */}
             {!isLoading && !error && filteredEntries.length === 0 && (
-                <div className="glass-card p-12 text-center">
-                    <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-dark-800 mb-4">
-                        <Key className="w-8 h-8 text-dark-400" />
+                <div className="flex flex-col items-center justify-center py-20 animate-fade-in relative overflow-hidden">
+                    {/* Background Glow */}
+                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-primary-500/10 blur-[100px] rounded-full pointer-events-none" />
+
+                    <div className="group relative mb-8">
+                        <div className="relative w-32 h-32 glass-card flex items-center justify-center border-primary-500/30 shadow-glow group-hover:scale-105 transition-transform duration-500">
+                            <Shield className="w-16 h-16 text-primary-400 drop-shadow-[0_0_15px_rgba(6,182,212,0.5)]" />
+                        </div>
+                        {/* Decorative floating icons */}
+                        <div className="absolute -right-6 -top-4 glass-card p-2 rounded-xl animate-pulse-slow">
+                            <Key className="w-6 h-6 text-accent-400" />
+                        </div>
+                        <div className="absolute -left-6 -bottom-4 glass-card p-2 rounded-xl animate-pulse-slow delay-700">
+                            <Globe className="w-6 h-6 text-primary-400" />
+                        </div>
                     </div>
-                    <h3 className="text-xl font-semibold text-white mb-2">No entries yet</h3>
-                    <p className="text-dark-400 mb-6">Start by adding your first password</p>
+
+                    <h3 className="text-3xl font-bold text-white mb-3 tracking-tight">Your Vault is Empty</h3>
+                    <p className="text-dark-300 mb-8 max-w-md text-center text-lg leading-relaxed">
+                        Securely store your passwords, credit cards, and notes with
+                        <span className="text-primary-400 font-medium"> military-grade encryption</span>.
+                    </p>
+
                     <button
                         onClick={() => setIsModalOpen(true)}
-                        className="btn-primary"
+                        className="btn-primary group relative px-8 py-4 text-lg"
                     >
-                        <Plus className="w-4 h-4 mr-2" />
-                        Add Entry
+                        <span className="relative z-10 flex items-center gap-2">
+                            <Plus className="w-6 h-6 group-hover:rotate-90 transition-transform duration-300" />
+                            Create First Entry
+                        </span>
                     </button>
                 </div>
             )}
 
             {/* Entries grid */}
             {!isLoading && !error && filteredEntries.length > 0 && (
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                     {filteredEntries.map((entry) => (
                         <VaultCard
                             key={entry.id}
@@ -203,66 +222,34 @@ export default function VaultPage() {
 
 function VaultCard({ entry, onEdit, onDelete, onCopy, copiedId }) {
     const [showPassword, setShowPassword] = useState(false);
+    const CategoryIcon = CATEGORIES.find(c => c.value === entry.category)?.icon || Key;
 
     return (
-        <div className="vault-card group">
-            <div className="flex items-start justify-between">
+        <div className="glass-card p-4 hover:border-primary-500/50 transition-colors cursor-pointer group" onClick={() => onEdit(entry)}>
+            <div className="flex justify-between items-start mb-2">
                 <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-primary-500/20 to-accent-500/20 flex items-center justify-center">
+                    <div className="p-2 bg-dark-800 rounded-lg">
                         <Key className="w-5 h-5 text-primary-400" />
                     </div>
                     <div>
-                        <h3 className="font-semibold text-white">{entry.name}</h3>
-                        {entry.url && (
-                            <p className="text-sm text-dark-400 truncate max-w-[150px]">{entry.url}</p>
-                        )}
+                        <h3 className="font-bold text-white">{entry.name}</h3>
+                        <p className="text-xs text-dark-400">{entry.category}</p>
                     </div>
                 </div>
-                <span className="badge badge-primary">{entry.category}</span>
             </div>
 
-            {/* Actions */}
-            <div className="flex items-center gap-2 mt-4 pt-4 border-t border-dark-700/50">
+            <div className="flex gap-2 mt-4">
                 <button
-                    onClick={() => onCopy(entry.name, `name-${entry.id}`)}
-                    className="p-2 rounded-lg hover:bg-dark-700/50 transition-colors"
-                    title="Copy username"
+                    onClick={(e) => { e.stopPropagation(); onCopy(entry.password, `pass-${entry.id}`); }}
+                    className="p-2 hover:bg-white/10 rounded text-dark-300"
                 >
-                    {copiedId === `name-${entry.id}` ? (
-                        <Check className="w-4 h-4 text-green-400" />
-                    ) : (
-                        <Copy className="w-4 h-4 text-dark-400" />
-                    )}
+                    <Copy className="w-4 h-4" />
                 </button>
-
                 <button
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="p-2 rounded-lg hover:bg-dark-700/50 transition-colors"
-                    title="Toggle password"
+                    onClick={(e) => { e.stopPropagation(); onDelete(entry.id); }}
+                    className="p-2 hover:bg-red-500/20 rounded text-red-400 ml-auto"
                 >
-                    {showPassword ? (
-                        <EyeOff className="w-4 h-4 text-dark-400" />
-                    ) : (
-                        <Eye className="w-4 h-4 text-dark-400" />
-                    )}
-                </button>
-
-                <div className="flex-1" />
-
-                <button
-                    onClick={() => onEdit(entry)}
-                    className="p-2 rounded-lg hover:bg-dark-700/50 transition-colors"
-                    title="Edit"
-                >
-                    <Edit2 className="w-4 h-4 text-dark-400" />
-                </button>
-
-                <button
-                    onClick={() => onDelete(entry.id)}
-                    className="p-2 rounded-lg hover:bg-red-500/20 transition-colors"
-                    title="Delete"
-                >
-                    <Trash2 className="w-4 h-4 text-red-400" />
+                    <Trash2 className="w-4 h-4" />
                 </button>
             </div>
         </div>
