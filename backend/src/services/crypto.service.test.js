@@ -1,4 +1,3 @@
-import { jest } from '@jest/globals';
 import { encrypt, decrypt, generateId } from './crypto.service.js';
 
 describe('Crypto Service', () => {
